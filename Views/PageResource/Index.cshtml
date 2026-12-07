@@ -1,0 +1,95 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>页面资源 · 页面管理器</title>
+    <link rel="stylesheet" href="@Url.Content("~/index.css")">
+    <link rel="stylesheet" href="@Url.Content("~/table-control.css")">
+    <link rel="stylesheet" href="@Url.Content("~/page-resources.css")">
+    <script src="@Url.Content("~/page-resources.js")" defer></script>
+</head>
+<body>
+    <header class="masthead table-header">
+        <div>
+            <a id="resource-back" class="table-back" href="@Url.Action("Index", "PageManager")">← 页面管理器</a>
+            <h1 id="resource-page-title">页面资源</h1>
+            <p id="resource-page-number"></p>
+        </div>
+        <a id="resource-preview" class="utility-link" href="@Url.Action("Preview", "PageManager")" target="_blank" rel="noopener">运行预览 ↗</a>
+    </header>
+    <main id="resource-manager" class="table-manager" data-url="@Url.Action("Read", "PageResource")">
+        <section class="table-panel" aria-labelledby="resource-title">
+            <div class="table-panel-head">
+                <div>
+                    <h2 id="resource-title">页面扩展资源</h2>
+                    <p id="section-hint">先加载页头资源，再加载正文资源。同一位置按资源编号顺序加载。</p>
+                </div>
+                <button id="add-resource" class="primary" type="button" disabled>＋ 新建资源</button>
+            </div>
+            <div class="resource-filter" id="resource-filter" hidden>
+                <input id="resource-search" type="search" aria-label="搜索资源" placeholder="搜索路径或编号">
+                <select id="resource-type-filter" aria-label="资源类型">
+                    <option value="">全部类型</option>
+                    <option value="1">外链 JavaScript</option>
+                    <option value="2">外链 CSS</option>
+                    <option value="3">内联 JavaScript</option>
+                    <option value="4">内联 CSS</option>
+                </select>
+            </div>
+            <div id="resource-list" class="config-list"></div>
+            <p class="resource-status" id="resource-status" role="status">正在读取页面资源…</p>
+            <button type="button" id="retry-resources" hidden>重新加载</button>
+        </section>
+    </main>
+    <dialog id="resource-dialog" aria-labelledby="resource-form-title">
+        <form id="resource-form">
+            @Html.AntiForgeryToken()
+            <h2 id="resource-form-title">新建资源</h2>
+            <div class="config-fields resource-fields">
+                <div class="wide">
+                    <label for="resource-id">资源编号</label>
+                    <input id="resource-id" name="id" maxlength="128" required>
+                </div>
+                <div>
+                    <label for="resource-type">资源类型</label>
+                    <select id="resource-type" name="type">
+                        <option value="1">外链 JavaScript</option>
+                        <option value="2">外链 CSS</option>
+                        <option value="3">内联 JavaScript</option>
+                        <option value="4">内联 CSS</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="resource-place">加载位置</label>
+                    <select id="resource-place" name="placement"><option value="1">页头</option><option value="0">正文</option></select>
+                </div>
+                <div class="wide" id="resource-file-fields">
+                    <label for="resource-path">文件路径</label>
+                    <input id="resource-path" name="path" maxlength="256" placeholder="/Static/ext/Business/example.js">
+                    <label for="resource-min-path">压缩版路径</label>
+                    <input id="resource-min-path" name="minPath" maxlength="256" aria-describedby="resource-min-hint">
+                    <small id="resource-min-hint">当前 BSFrame 使用上面的文件路径加载。</small>
+                </div>
+                <div class="wide" id="resource-code-fields" hidden>
+                    <label for="resource-content">内联代码</label>
+                    <textarea id="resource-content" name="content" rows="10" spellcheck="false"></textarea>
+                </div>
+                <div class="wide resource-flag">
+                    <label><input type="checkbox" id="resource-stopped" name="stopped" aria-describedby="resource-stop-hint"> 标记停用</label>
+                    <small id="resource-stop-hint">当前 BSFrame 仍会加载标记停用的资源。</small>
+                </div>
+            </div>
+            <p id="resource-error" role="alert" hidden></p>
+            <footer class="config-actions">
+                <button type="button" id="delete-resource" class="table-danger" hidden>删除</button>
+                <button type="button" id="close-resource">取消</button>
+                <button type="submit" id="save-resource" class="primary">保存</button>
+            </footer>
+        </form>
+    </dialog>
+</body>
+</html>

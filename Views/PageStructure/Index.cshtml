@@ -1,0 +1,109 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>布局与控件 · 页面管理器</title>
+    <link rel="stylesheet" href="@Url.Content("~/index.css")">
+    <link rel="stylesheet" href="@Url.Content("~/structure.css")">
+    <script src="@Url.Content("~/structure.js")" defer></script>
+</head>
+<body class="designer-shell">
+    <header class="masthead designer-header">
+        <div class="designer-identity">
+            <a class="designer-back" id="back-to-pages" href="@Url.Action("Index", "PageManager")">← 页面管理器</a>
+            <div class="designer-page-heading">
+                <h1 id="designer-page">布局与控件</h1>
+                <code id="designer-number" hidden></code>
+            </div>
+        </div>
+        <div class="designer-tools">
+            <a class="utility-link" id="runtime-preview" href="@Url.Action("Preview", "PageManager")" target="_blank" rel="noopener">运行预览 ↗</a>
+            <button type="button" id="add-layout" disabled>＋ 新建布局</button>
+            <button type="button" id="add-tab" disabled>＋ 新建标签页</button>
+            <button type="button" class="primary" id="add-control" disabled>＋ 新建控件</button>
+        </div>
+    </header>
+    <nav class="workspace-switch segment" id="workspace-switch" aria-label="工作区视图">
+        <button type="button" data-pane="outline" aria-controls="outline-panel" aria-pressed="true">结构</button>
+        <button type="button" data-pane="canvas" aria-controls="design-panel" aria-pressed="false">画布</button>
+        <button type="button" data-pane="inspector" aria-controls="inspector-panel" aria-pressed="false">属性</button>
+    </nav>
+    <main class="designer" id="designer" data-pane="outline" data-url="@Url.Action("Read", "PageStructure")"
+          data-table="@Url.Action("Index", "TableControl")" data-query="@Url.Action("Index", "ControlQuery")">
+        <aside class="workspace-panel outline" id="outline-panel" aria-labelledby="outline-title">
+            <header class="panel-header outline-header">
+                <h2 id="outline-title">配置结构</h2>
+                <input id="node-search" type="search" aria-label="搜索布局或控件" placeholder="搜索名称或编号">
+                <div class="segment" id="node-filter" role="group" aria-label="按类型筛选结构">
+                    <button type="button" data-filter="all" aria-pressed="true">全部</button>
+                    <button type="button" data-filter="layout" aria-pressed="false">布局</button>
+                    <button type="button" data-filter="control" aria-pressed="false">控件</button>
+                </div>
+            </header>
+            <div id="outline-list" class="panel-scroll"></div>
+        </aside>
+        <section class="workspace-panel design-panel" id="design-panel" aria-labelledby="canvas-title">
+            <header class="panel-header canvas-header">
+                <h2 id="canvas-title">布局示意</h2>
+                <span id="design-counts"></span>
+            </header>
+            <div id="root-control-tools" class="root-control-tools" hidden>
+                <p>页面根层 <span>此页可直接放置控件</span></p>
+                <button id="add-root-control" type="button">＋ 添加根层控件</button>
+            </div>
+            <div class="canvas-scroll panel-scroll">
+                <div id="canvas" class="design-canvas"></div>
+            </div>
+            <div class="canvas-footer">
+                <p id="designer-status" role="status">正在读取配置…</p>
+                <button id="retry-design" type="button" hidden>重新加载</button>
+            </div>
+        </section>
+        <aside class="workspace-panel inspector" id="inspector-panel" aria-labelledby="inspector-title">
+            <header class="panel-header inspector-header">
+                <h2 id="inspector-title" tabindex="-1">属性</h2>
+                <span id="edit-state" role="status" hidden></span>
+            </header>
+            <p id="inspector-empty" class="panel-empty">选中布局或控件后编辑属性。</p>
+            <form id="node-form" hidden>
+                @Html.AntiForgeryToken()
+                <div class="inspector-body panel-scroll">
+                    <div class="node-meta"><span id="node-kind"></span><strong id="node-title"></strong><code id="node-id"></code></div>
+                    <div id="node-fields"></div>
+                    <div class="tab-properties" id="tab-properties" hidden>
+                        <p id="tab-state"></p>
+                        <button id="set-default-tab" type="button" hidden>设为默认标签页</button>
+                    </div>
+                    <div class="table-config-action" id="table-config-action" hidden>
+                        <a class="utility-link" id="table-config-link">管理表格配置 ↗</a>
+                        <a class="utility-link" id="control-query-link">管理查询定义 ↗</a>
+                        <p id="table-config-hint" hidden>保存控件绑定后，即可管理配置。</p>
+                    </div>
+                    <details id="advanced-settings">
+                        <summary>高级配置</summary>
+                        <div id="advanced-fields"></div>
+                    </details>
+                </div>
+                <p id="node-error" role="alert" hidden></p>
+                <footer class="node-actions">
+                    <button type="button" id="delete-node" class="danger" hidden>删除</button>
+                    <button type="button" id="cancel-node">取消</button>
+                    <button type="submit" class="primary" id="save-node">保存更改</button>
+                </footer>
+            </form>
+        </aside>
+    </main>
+    <dialog id="confirm-delete" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">删除配置项？</h2>
+        <p id="delete-message" class="dialog-system"></p>
+        <footer>
+            <button type="button" id="keep-node">取消</button>
+            <button type="button" class="danger" id="confirm-node">确认删除</button>
+        </footer>
+    </dialog>
+</body>
+</html>

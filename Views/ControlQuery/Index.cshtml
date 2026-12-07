@@ -1,0 +1,94 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>控件查询 · 页面管理器</title>
+    <link rel="stylesheet" href="@Url.Content("~/index.css")">
+    <link rel="stylesheet" href="@Url.Content("~/table-control.css")">
+    <link rel="stylesheet" href="@Url.Content("~/control-query.css")">
+    <script src="@Url.Content("~/query-xml-view.js")" defer></script>
+    <script src="@Url.Content("~/control-query.js")" defer></script>
+</head>
+<body>
+    <header class="masthead table-header">
+        <div>
+            <a id="query-back" class="table-back" href="@Url.Action("Index", "PageStructure")"
+               data-table="@Url.Action("Index", "TableControl")" data-manager="@Url.Action("Index", "PageManager")">← 布局与控件</a>
+            <h1 id="query-heading">控件查询</h1>
+            <p id="query-location"></p>
+        </div>
+        <a id="query-preview" class="utility-link" href="@Url.Action("Preview", "PageManager")" target="_blank" rel="noopener">运行预览 ↗</a>
+    </header>
+    <main id="query-manager" class="table-manager" data-url="@Url.Action("Read", "ControlQuery")">
+        <section class="table-summary query-summary" id="query-summary" aria-label="查询绑定" hidden>
+            <div><span>功能编号</span><code id="query-funcid"></code></div>
+            <div><span>配置表</span><code id="query-table"></code></div>
+            <div><span>查询绑定</span><strong id="query-binding-mode"></strong></div>
+            <div><span>保存状态</span><strong id="query-record-state"></strong></div>
+            <p class="query-shared" id="query-shared" hidden></p>
+            <a class="utility-link" id="query-owner-page" href="@Url.Action("Index", "ControlQuery")" hidden>打开页面查询</a>
+        </section>
+        <section class="table-panel query-editor" aria-labelledby="query-editor-title">
+            <div class="table-panel-head">
+                <div><h2 id="query-editor-title">查询定义</h2><p id="query-help"></p></div>
+                <span id="query-dirty" hidden>未保存</span>
+            </div>
+            <form id="query-form" hidden>
+                @Html.AntiForgeryToken()
+                <div class="query-metadata">
+                    <div><label for="query-title">查询标题</label><input id="query-title" name="title" maxlength="256" required></div>
+                    <div class="query-flag">
+                        <label><input type="checkbox" id="query-stopped" name="stopped" aria-describedby="query-stop-help"> 标记停用</label>
+                        <small id="query-stop-help">当前运行库的按编号取数逻辑仍会读取已标记停用的定义。</small>
+                    </div>
+                    <small class="query-metadata-note" id="query-metadata-note" hidden>标题和停用标记属于整条查询配置，由页面查询入口维护。</small>
+                </div>
+                <div class="query-view-bar">
+                    <div class="query-view-switch" id="query-view-switch" role="group" aria-label="查询 XML 视图">
+                        <button type="button" data-view="outline" aria-pressed="true" aria-controls="query-outline-view">节点视图</button>
+                        <button type="button" data-view="source" aria-pressed="false" aria-controls="query-source-view">原始 XML</button>
+                    </div>
+                    <span id="query-block-count"></span>
+                </div>
+                <div id="query-outline-view">
+                    <div id="query-xml-workspace" class="query-xml-workspace" hidden>
+                        <nav class="query-xml-sidebar" aria-label="XML 节点目录">
+                            <label for="query-node-search">XML 节点</label>
+                            <input id="query-node-search" type="search" placeholder="搜索节点或描述">
+                            <div id="query-node-list"></div>
+                        </nav>
+                        <section class="query-xml-detail" aria-labelledby="query-node-heading">
+                            <header class="query-node-heading">
+                                <div><h3 id="query-node-heading"></h3><p id="query-node-help"></p></div>
+                                <button id="query-locate-source" type="button">定位原 XML</button>
+                            </header>
+                            <div id="query-node-sections" class="query-node-sections" role="group" aria-label="子节点"></div>
+                            <div id="query-node-content"></div>
+                        </section>
+                    </div>
+                    <p id="query-xml-empty"></p>
+                </div>
+                <div class="query-code" id="query-source-view" hidden>
+                    <label for="query-definition">查询 XML</label>
+                    <textarea id="query-definition" name="definition" spellcheck="false" wrap="off" maxlength="1000000"
+                              aria-describedby="query-validation-help"></textarea>
+                    <small id="query-validation-help">保存时检查 XML 结构。运行效果可在原业务页面中验证。</small>
+                </div>
+                <p id="query-error" role="alert" hidden></p>
+                <footer class="query-actions">
+                    <button id="reset-query" type="button">恢复已加载内容</button>
+                    <button id="save-query" type="submit" class="primary">保存查询</button>
+                </footer>
+            </form>
+            <div class="query-status">
+                <p id="query-status" role="status">正在读取查询配置…</p>
+                <button type="button" id="retry-query" hidden>重新加载</button>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.resource-filter { display: flex; gap: 8px; padding: 0 16px 12px; flex-wrap: wrap; }
+.resource-filter input { flex: 1 1 190px; max-width: 360px; }
+.resource-filter select { flex: 0 1 175px; }
+.resource-filter input, .resource-filter select { min-height: 34px; padding-block: 6px; }
+.resource-status { padding: 11px 16px; color: var(--muted); font-size: 13px; }
+#retry-resources { margin: 0 16px 12px; }
+.resource-file { white-space: normal; min-width: 150px; overflow-wrap: anywhere; }
+.resource-position { background: #edf5f5; color: #30575b; border-radius: 5px; padding: 3px 6px; }
+.resource-marked { color: #794c18; }
+#resource-dialog { width: min(660px, calc(100% - 24px)); }
+.resource-flag label { display: flex; align-items: center; gap: 6px; }
+.resource-flag input { display: inline; width: auto; min-height: auto; margin: 0; }
+.resource-fields small { display: block; color: var(--muted); margin-top: 5px; font-size: 12px; }
+#resource-error { color: #9c2e23; margin-top: 10px; font-size: 13px; }
+#delete-resource { margin-right: auto; }

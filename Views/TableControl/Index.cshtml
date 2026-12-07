@@ -1,0 +1,71 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>表格配置 · 页面管理器</title>
+    <link rel="stylesheet" href="@Url.Content("~/index.css")">
+    <link rel="stylesheet" href="@Url.Content("~/table-control.css")">
+    <script src="@Url.Content("~/table-control.js")" defer></script>
+</head>
+<body>
+    <header class="masthead table-header">
+        <div>
+            <a id="back-structure" class="table-back" href="@Url.Action("Index", "PageStructure")">← 布局与控件</a>
+            <h1 id="table-title">表格配置</h1>
+            <p id="table-location"></p>
+        </div>
+        <div class="preview-actions">
+            <a id="table-query" class="utility-link" href="@Url.Action("Index", "ControlQuery")" hidden>管理表格查询</a>
+            <a id="table-preview" class="utility-link" href="@Url.Action("Preview", "PageManager")" target="_blank" rel="noopener">运行预览 ↗</a>
+        </div>
+    </header>
+    <main id="table-manager" class="table-manager" data-url="@Url.Action("Read", "TableControl")">
+        <section id="table-summary" class="table-summary" aria-label="查询绑定" hidden>
+            <div><span>查询功能编号</span><code id="function-id"></code></div>
+            <div><span>控件类型</span><strong id="table-type"></strong></div>
+            <div><span>查询状态</span><strong id="query-state"></strong></div>
+            <p id="shared-table" hidden></p>
+        </section>
+        <section class="table-panel" aria-label="配置">
+            <div class="table-tabs" id="table-tabs" role="group" aria-label="配置类型" hidden>
+                <button type="button" data-section="table" aria-pressed="true">表格设置</button>
+                <button type="button" data-section="columns" aria-pressed="false">默认列</button>
+                <button type="button" data-section="overrides" aria-pressed="false">列覆盖</button>
+                <button type="button" data-section="filters" aria-pressed="false">高级筛选</button>
+            </div>
+            <div class="table-panel-head" id="table-panel-head" hidden>
+                <div><h2 id="section-title"></h2><p id="section-hint"></p></div>
+                <button type="button" id="add-config" class="primary"></button>
+            </div>
+            <div id="table-content"></div>
+            <p id="table-status" role="status">正在读取表格配置…</p>
+            <button type="button" id="retry-table" hidden>重新加载</button>
+        </section>
+    </main>
+    <dialog id="config-dialog" aria-labelledby="config-title">
+        <form id="config-form">
+            @Html.AntiForgeryToken()
+            <h2 id="config-title"></h2>
+            <div id="base-column-picker" hidden>
+                <label for="base-column">从默认列创建覆盖</label>
+                <select id="base-column"></select>
+            </div>
+            <div id="config-fields" class="config-fields"></div>
+            <details id="config-advanced">
+                <summary>更多设置</summary>
+                <div id="config-extra" class="config-fields"></div>
+            </details>
+            <p id="config-error" role="alert" hidden></p>
+            <footer class="config-actions">
+                <button type="button" id="remove-config" class="table-danger" hidden>删除</button>
+                <button type="button" id="close-config">取消</button>
+                <button type="submit" class="primary" id="save-config">保存</button>
+            </footer>
+        </form>
+    </dialog>
+</body>
+</html>

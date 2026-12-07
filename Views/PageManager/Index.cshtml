@@ -1,0 +1,150 @@
+@{
+    Layout = null;
+    var switches = new (string Name, string Label)[] {
+        ("hasTree", "树组件"), ("hasDate", "日期组件"), ("hasUpload", "上传组件"),
+        ("checkPurview", "权限检查"), ("lowBrowser", "旧版浏览器兼容")
+    };
+}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>页面管理器</title>
+    <link rel="stylesheet" href="@Url.Content("~/index.css")">
+    <script src="@Url.Content("~/index.js")" defer></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="brand">
+            <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <h1>页面管理器</h1>
+        </div>
+        <button type="button" id="new-page" class="primary" disabled>＋ 新建页面</button>
+    </header>
+    <main id="manager" data-systems="@Url.Action("Systems", "PageManager")"
+          data-pages="@Url.Action("Pages", "PageManager")" data-preview="@Url.Action("Preview", "PageManager")"
+          data-structure="@Url.Action("Index", "PageStructure")" data-resources="@Url.Action("Index", "PageResource")"
+          data-page-query="@Url.Action("Index", "ControlQuery")">
+        <aside class="catalog" aria-labelledby="catalog-title">
+            <h2 id="catalog-title">选择页面</h2>
+            <label for="system">所属系统</label>
+            <div class="system-picker">
+                <input id="system" type="text" role="combobox" aria-autocomplete="list"
+                       aria-expanded="false" aria-controls="system-options" autocomplete="off"
+                       placeholder="正在加载系统…" disabled>
+                <div id="system-dropdown" class="system-dropdown" hidden>
+                    <div id="system-options" role="listbox" aria-label="所属系统"></div>
+                    <p id="system-empty" role="status" hidden>没有匹配的系统。</p>
+                </div>
+            </div>
+            <label for="search">搜索页面</label>
+            <input id="search" type="search" placeholder="输入页面标题或编号" disabled>
+            <div class="list-heading">
+                <span>页面列表</span>
+                <span id="page-count"></span>
+            </div>
+            <div id="list-status" role="status">正在加载系统…</div>
+            <button type="button" id="retry" hidden>重新加载</button>
+            <ul id="page-list"></ul>
+        </aside>
+        <section class="preview" aria-labelledby="preview-title">
+            <header class="preview-header">
+                <div>
+                    <h2 id="preview-title">页面预览</h2>
+                    <div id="selection" hidden><strong id="selected-title"></strong><code id="selected-number"></code></div>
+                </div>
+                <div class="preview-actions">
+                    <button type="button" id="edit-page" class="primary" hidden>编辑页面</button>
+                    <a id="open-structure" class="utility-link" hidden>布局与控件</a>
+                    <a id="open-resources" class="utility-link" hidden>页面资源</a>
+                    <a id="open-page-query" class="utility-link" hidden>页面查询</a>
+                    <a id="open-page" target="_blank" rel="noopener" hidden>在新标签页打开 ↗</a>
+                </div>
+            </header>
+            <div class="placeholder" id="preview-empty">
+                <span class="sheet" aria-hidden="true"></span>
+                <p>选择系统和页面后查看预览</p>
+            </div>
+            <iframe id="preview-frame" title="页面预览" hidden></iframe>
+        </section>
+        <p id="notice" role="status" class="notice" hidden></p>
+    </main>
+    <dialog id="create-dialog" aria-labelledby="dialog-title">
+        <form id="create-form" method="post" action="@Url.Action("Create", "PageManager")">
+            @Html.AntiForgeryToken()
+            <input name="systemId" type="hidden">
+            <h2 id="dialog-title">新建页面</h2>
+            <p class="dialog-system" id="dialog-system"></p>
+            <label for="new-title">页面标题</label>
+            <input id="new-title" name="title" maxlength="256" required autofocus>
+            <label for="new-number">页面编号（MCID）</label>
+            <input id="new-number" name="number" maxlength="128" aria-describedby="number-hint" required>
+            <small id="number-hint">支持字母、数字、下划线和连字符，编号全局唯一。</small>
+            <p id="create-error" role="alert" hidden></p>
+            <footer>
+                <button type="button" id="cancel-create">取消</button>
+                <button type="submit" id="save-page" class="primary">创建页面</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="edit-dialog" aria-labelledby="edit-dialog-title">
+        <form id="edit-form" method="post" action="@Url.Action("UpdateSettings", "PageManager")"
+              data-read="@Url.Action("ReadSettings", "PageManager")">
+            @Html.AntiForgeryToken()
+            <h2 id="edit-dialog-title">编辑页面</h2>
+            <p class="dialog-system" id="edit-page-info"></p>
+            <p id="edit-loading" class="dialog-system" role="status" hidden>正在加载页面配置…</p>
+            <fieldset id="edit-fields" class="edit-fields" hidden>
+                <div class="edit-title">
+                    <label for="edit-title">页面标题</label>
+                    <input id="edit-title" name="title" maxlength="256" required>
+                </div>
+                <div>
+                    <label for="edit-template">模板</label>
+                    <input id="edit-template" name="template" maxlength="128">
+                </div>
+                <div>
+                    <label for="edit-class">处理类</label>
+                    <input id="edit-class" name="className" maxlength="256">
+                </div>
+                <div>
+                    <label for="edit-entity">数据实体编号</label>
+                    <input id="edit-entity" name="entityId" maxlength="128">
+                </div>
+                <div>
+                    <label for="edit-key">记录键字段</label>
+                    <input id="edit-key" name="keyField" maxlength="128">
+                </div>
+                <div>
+                    <label for="edit-connection">数据库连接名称</label>
+                    <input id="edit-connection" name="connectName" maxlength="64">
+                </div>
+                <div>
+                    <label for="edit-table">表格资源模式</label>
+                    <select id="edit-table" name="tableFlag" data-numeric>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                    </select>
+                </div>
+                @foreach (var setting in switches)
+                {
+                    <div>
+                        <label for="edit-@setting.Name">@setting.Label</label>
+                        <select id="edit-@setting.Name" name="@setting.Name" data-numeric>
+                            <option value="0">关闭</option>
+                            <option value="1">启用</option>
+                        </select>
+                    </div>
+                }
+            </fieldset>
+            <p id="edit-error" role="alert" hidden></p>
+            <footer>
+                <button type="button" id="cancel-edit">关闭</button>
+                <button type="submit" id="save-edit" class="primary" disabled>保存更改</button>
+            </footer>
+        </form>
+    </dialog>
+</body>
+</html>
