@@ -4,6 +4,7 @@ if (args is ["--bsframe-sql-codec", var mode, var runtimeDirectory])
 }
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseStaticWebAssets();
 
 var port = builder.Configuration.GetValue("PageManager:Port", 8890);
 builder.WebHost.ConfigureKestrel(options => options.ListenLocalhost(port));
